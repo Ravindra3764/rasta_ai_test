@@ -86,10 +86,6 @@ class HomePageViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateScore() {
-    notifyListeners();
-  }
-
   Color getCategoryColor(String category) {
     switch (category) {
       case 'Development':

@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:rasta_ai/common/custom_background.dart';
 import 'package:rasta_ai/common/gradient_button.dart';
+import 'package:rasta_ai/models/course_model.dart';
+import 'package:rasta_ai/style/app_theme.dart';
 import 'package:rasta_ai/view/add_course/add_course_viewmodel.dart';
 
 class AddCourse extends StatefulWidget {
-  const AddCourse({super.key});
+  final bool isEdit;
+  final CourseModel? course;
+  const AddCourse({super.key, this.isEdit = false, this.course});
 
   @override
   State<AddCourse> createState() => _AddCourseState();
@@ -16,7 +21,13 @@ class _AddCourseState extends State<AddCourse> {
 
   @override
   void initState() {
-    addCourseViewmodel.init(context: context);
+    addCourseViewmodel.init(context: context, course: widget.course);
+    addCourseViewmodel.title.addListener(
+      () => addCourseViewmodel.updateScore(),
+    );
+    addCourseViewmodel.numberOfLesson.addListener(
+      () => addCourseViewmodel.updateScore(),
+    );
     super.initState();
   }
 
@@ -28,7 +39,9 @@ class _AddCourseState extends State<AddCourse> {
         builder: (context, viewmodel, child) {
           return Scaffold(
             body: CustomBackground(
-              iconBackTitle: "Add Course",
+              iconBackTitle: !widget.isEdit
+                  ? "Add Course"
+                  : widget.course?.title ?? "",
               isBottomPadding: false,
               leftAndRightPadding: 0,
               child: Container(
@@ -54,7 +67,7 @@ class _AddCourseState extends State<AddCourse> {
                             maxLines: 4,
                           ),
                           const SizedBox(height: 24),
-                          // _buildCategoryDropdown(),
+                          _buildCategoryDropdown(),
                           const SizedBox(height: 24),
                           _buildTextField(
                             'Number of Lessons',
@@ -64,19 +77,14 @@ class _AddCourseState extends State<AddCourse> {
                           ),
                           const SizedBox(height: 24),
                           _buildScorePreview(viewmodel),
-
-                          /* GoldenTextButton(
-                            text: "fhudhf",
-                            onPressed: () {},
-                            buttonWidth: MediaQuery.of(context).size.width,
-                          ), */
                         ],
                       ),
                     ),
                     GoldenTextButton(
-                      text: "fhudhf",
+                      text: "Add",
                       onPressed: () {},
-                      buttonWidth: MediaQuery.of(context).size.width - 14,
+                      // buttonHeight: 60,
+                      buttonWidth: MediaQuery.of(context).size.width - 16,
                     ),
                     const SizedBox(height: 36),
                   ],
@@ -108,9 +116,16 @@ class _AddCourseState extends State<AddCourse> {
           ),
         ),
         const SizedBox(height: 8),
-        TextField(
+        TextFormField(
           controller: controller,
           maxLines: maxLines,
+
+          inputFormatters: [
+            LengthLimitingTextInputFormatter(isNumber ? 3 : 999),
+            isNumber
+                ? FilteringTextInputFormatter.digitsOnly
+                : FilteringTextInputFormatter.singleLineFormatter,
+          ],
           keyboardType: isNumber ? TextInputType.number : TextInputType.text,
           decoration: InputDecoration(
             hintText: hint,
@@ -124,6 +139,7 @@ class _AddCourseState extends State<AddCourse> {
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
             ),
+
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: Colors.indigo.shade500, width: 2),
@@ -175,6 +191,49 @@ class _AddCourseState extends State<AddCourse> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildCategoryDropdown() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Category',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300, width: 2),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: DropdownButtonFormField<String>(
+            value: addCourseViewmodel.selectedCategoryAdd,
+            dropdownColor: AppTheme.background,
+            decoration: const InputDecoration(
+              border: InputBorder.none,
+
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+            ),
+            items: ['Development', 'Design', 'Business', 'Marketing']
+                .map((cat) => DropdownMenuItem(value: cat, child: Text(cat)))
+                .toList(),
+            onChanged: (value) {
+              if (value != null) {
+                addCourseViewmodel.setSelectedCategoryAdd(value);
+              }
+            },
+          ),
+        ),
+      ],
     );
   }
 }

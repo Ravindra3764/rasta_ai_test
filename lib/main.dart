@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:rasta_ai/helpers/hive_helper.dart';
 import 'package:rasta_ai/network/InternetChecker.dart';
 import 'package:rasta_ai/utils/app_global.dart';
-import 'package:rasta_ai/view/Home/homepage.dart';
 import 'package:rasta_ai/view/SplashScreen/splash_screen.dart';
-import 'package:rasta_ai/view/add_course/add_course.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 Future<void> main() async {
@@ -16,8 +15,7 @@ Future<void> main() async {
   // await SharedPreferencesHelper().init();
 
   // await PushNotificationService.initialize();
-  // await HiveHelper().init();
-  // await AppTheme.initTheme();
+  await HiveCourseHelper.init();
 
   // Locale locale = await getLocale();
   // AppGlobal.localeNotifier.value = locale;

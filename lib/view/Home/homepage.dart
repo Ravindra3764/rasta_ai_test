@@ -6,6 +6,7 @@ import 'package:rasta_ai/models/course_model.dart';
 import 'package:rasta_ai/style/app_theme.dart';
 import 'package:rasta_ai/view/Home/homepage_viewmodel.dart';
 import 'package:rasta_ai/view/add_course/add_course.dart';
+import 'package:rasta_ai/view/course_details/course_details.dart';
 
 class Homepage extends StatefulWidget {
   const Homepage({super.key});
@@ -19,16 +20,8 @@ class _HomepageState extends State<Homepage> {
 
   @override
   void initState() {
-    homePageViewmodel.init(context: context);
-
-    homePageViewmodel.titleController.addListener(
-      () => homePageViewmodel.updateScore(),
-    );
-    homePageViewmodel.lessonsController.addListener(
-      () => homePageViewmodel.updateScore(),
-    );
-
     super.initState();
+    homePageViewmodel.init(context: context);
   }
 
   @override
@@ -47,7 +40,6 @@ class _HomepageState extends State<Homepage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  // _buildHeader(homePageViewmodel),
                   Expanded(
                     child: Container(
                       color: Colors.grey.shade50,
@@ -57,13 +49,18 @@ class _HomepageState extends State<Homepage> {
                               itemCount: viewmodel.mockCourses.length,
 
                               itemBuilder: (context, index) {
+                                final course = viewmodel.mockCourses[index];
                                 return _buildCourseCard(
-                                  viewmodel.mockCourses[index],
-                                  viewmodel,
+                                  course: viewmodel.mockCourses[index],
+
+                                  viewModel: viewmodel,
+                                  onTap: () => NavigatorHelper().add(
+                                    CourseDetails(course: course),
+                                  ),
                                 );
                               },
                             )
-                          : _EmptyScreen(),
+                          : emptyScreen(),
                     ),
                   ),
                   // (),
@@ -76,11 +73,15 @@ class _HomepageState extends State<Homepage> {
     );
   }
 
-  Widget _buildCourseCard(CourseModel course, HomePageViewmodel viewModel) {
+  Widget _buildCourseCard({
+    required CourseModel course,
+    required HomePageViewmodel viewModel,
+    required VoidCallback onTap,
+  }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.background,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade200),
         boxShadow: [
@@ -94,7 +95,7 @@ class _HomepageState extends State<Homepage> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          // onTap: () => viewModel.setActiveScreen('details'),
+          onTap: onTap,
           borderRadius: BorderRadius.circular(16),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -207,20 +208,17 @@ class _HomepageState extends State<Homepage> {
   }
 
   Widget _buildFAB() {
-    return Positioned(
-      bottom: 24,
-      right: 2,
-      child: FloatingActionButton(
-        onPressed: () {
-          NavigatorHelper().add(AddCourse());
-        },
-        backgroundColor: AppTheme.primary,
-        child: const Icon(Icons.add, size: 28, color: AppTheme.background),
-      ),
+    return FloatingActionButton(
+      onPressed: () {
+        NavigatorHelper().add(AddCourse());
+      },
+      splashColor: Colors.red,
+      backgroundColor: AppTheme.primary,
+      child: const Icon(Icons.add, size: 28, color: AppTheme.background),
     );
   }
 
-  Widget _EmptyScreen() {
+  Widget emptyScreen() {
     return Column(
       children: [
         Expanded(
@@ -275,246 +273,6 @@ class _HomepageState extends State<Homepage> {
 }
 
 // Add Screen
-class _AddScreen extends StatelessWidget {
-  final HomePageViewmodel viewModel;
-
-  const _AddScreen({required this.viewModel});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _buildHeader(),
-        Expanded(
-          child: Container(
-            color: Colors.white,
-            child: ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                _buildTextField(
-                  'Course Title',
-                  viewModel.titleController,
-                  'Enter course title',
-                ),
-                const SizedBox(height: 24),
-                _buildTextField(
-                  'Description',
-                  viewModel.descriptionController,
-                  'Enter course description',
-                  maxLines: 4,
-                ),
-                const SizedBox(height: 24),
-                _buildCategoryDropdown(),
-                const SizedBox(height: 24),
-                _buildTextField(
-                  'Number of Lessons',
-                  viewModel.lessonsController,
-                  '0',
-                  isNumber: true,
-                ),
-                const SizedBox(height: 24),
-                _buildScorePreview(),
-              ],
-            ),
-          ),
-        ),
-        _buildSaveButton(),
-      ],
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.indigo.shade600, Colors.purple.shade600],
-        ),
-      ),
-      padding: const EdgeInsets.all(24),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            onPressed: () {} /* => viewModel.setActiveScreen('list') */,
-            icon: const Icon(Icons.close, color: Colors.white),
-          ),
-          const Text(
-            'Add New Course',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.check, color: Colors.white),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTextField(
-    String label,
-    TextEditingController controller,
-    String hint, {
-    int maxLines = 1,
-    bool isNumber = false,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 8),
-        TextField(
-          controller: controller,
-          maxLines: maxLines,
-          keyboardType: isNumber ? TextInputType.number : TextInputType.text,
-          decoration: InputDecoration(
-            hintText: hint,
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.indigo.shade500, width: 2),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCategoryDropdown() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Category',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300, width: 2),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: DropdownButtonFormField<String>(
-            value: "",
-            decoration: const InputDecoration(
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
-            ),
-            items: ['Development', 'Design', 'Business', 'Marketing']
-                .map((cat) => DropdownMenuItem(value: cat, child: Text(cat)))
-                .toList(),
-            onChanged: (value) {
-              // if (value != null) viewModel.setSelectedCategoryAdd(value);
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildScorePreview() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.indigo.shade50,
-        border: Border.all(color: Colors.indigo.shade100, width: 2),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.emoji_events, size: 18, color: Colors.indigo.shade700),
-              const SizedBox(width: 8),
-              Text(
-                'Score Preview',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.indigo.shade700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${viewModel.scorePreview}',
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: Colors.indigo.shade600,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Title length × Number of lessons',
-            style: TextStyle(fontSize: 12, color: Colors.indigo.shade600),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSaveButton() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        child: ElevatedButton(
-          onPressed: () {},
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            backgroundColor: Colors.indigo.shade600,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          child: const Text(
-            'Save Course',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // Details Screen
 class _DetailsScreen extends StatelessWidget {
   final HomePageViewmodel viewModel;
