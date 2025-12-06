@@ -46,31 +46,8 @@ class _HomepageState extends State<Homepage> {
                       viewmodel.originalCourses.isNotEmpty) ...[
                     _buildFilterCategory(viewmodel: viewmodel),
                   ],
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    child: TextField(
-                      controller: viewmodel.searchController,
-                      decoration: InputDecoration(
-                        hintText: 'Search courses...',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: viewmodel.searchController.text.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.clear),
-                                onPressed: () {
-                                  viewmodel.searchController.clear();
-                                  viewmodel.onSearchChanged('');
-                                },
-                              )
-                            : null,
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppTheme.borderColor),
-                        ),
-                      ),
-                    ),
-                  ),
+
+                  _buildSearchbar(viewmodel: viewmodel),
 
                   Expanded(
                     child: Container(
@@ -104,6 +81,34 @@ class _HomepageState extends State<Homepage> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildSearchbar({required HomePageViewmodel viewmodel}) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: TextField(
+        controller: viewmodel.searchController,
+        decoration: InputDecoration(
+          hintText: 'Search courses...',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: viewmodel.searchController.text.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () {
+                    viewmodel.searchController.clear();
+                    viewmodel.onSearchChanged('');
+                  },
+                )
+              : null,
+          filled: true,
+          fillColor: AppTheme.background,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: AppTheme.borderColor),
+          ),
+        ),
       ),
     );
   }

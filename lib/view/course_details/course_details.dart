@@ -18,10 +18,11 @@ class CourseDetails extends StatefulWidget {
 
 class _CourseDetailsState extends State<CourseDetails> {
   CourseDetailsViewmodel courseDetailsViewmodel = CourseDetailsViewmodel();
-
+  late CourseModel currentCourse;
   @override
   void initState() {
     super.initState();
+    currentCourse = widget.course;
     courseDetailsViewmodel.init(context: context);
   }
 
@@ -41,7 +42,7 @@ class _CourseDetailsState extends State<CourseDetails> {
 
               child: Column(
                 children: [
-                  _buildHeader(widget.course),
+                  _buildHeader(currentCourse),
 
                   Expanded(
                     child: Container(
@@ -50,9 +51,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                         padding: EdgeInsets.symmetric(horizontal: 14),
                         children: [
                           SizedBox(height: 24),
-                          _buildScoreCard(widget.course),
+                          _buildScoreCard(currentCourse),
                           const SizedBox(height: 24),
-                          _buildDescription(widget.course),
+                          _buildDescription(currentCourse),
                           const SizedBox(height: 24),
                           _buildActionButtons(),
                         ],
@@ -61,27 +62,6 @@ class _CourseDetailsState extends State<CourseDetails> {
                   ),
                 ],
               ),
-              /* child: Column(
-                children: [
-                  _buildHeader(widget.course),
-                  Expanded(
-                    child: Container(
-                      color: Colors.white,
-                      child: ListView(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        children: [
-                          SizedBox(height: 24),
-                          _buildScoreCard(widget.course),
-                          const SizedBox(height: 24),
-                          _buildDescription(),
-                          const SizedBox(height: 24),
-                          _buildActionButtons(),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ), */
             ),
           );
         },
@@ -284,7 +264,12 @@ class _CourseDetailsState extends State<CourseDetails> {
               NavigatorHelper()
                   .add(AddCourse(course: widget.course, isEdit: true))
                   .whenComplete(() {
-                    courseDetailsViewmodel.getCourse(widget.course.id);
+                    final updated = HiveCourseHelper.getCourseById(
+                      widget.course.id,
+                    );
+                    if (updated != null) {
+                      setState(() => currentCourse = updated);
+                    }
                   });
             },
             icon: const Icon(Icons.edit),
@@ -314,9 +299,6 @@ class _CourseDetailsState extends State<CourseDetails> {
                 NavigatorHelper().pop();
               },
             );
-            // openConfirmDialog(context);
-            /* HiveCourseHelper.deleteCourse(widget.course.id);
-            NavigatorHelper().pop(); */
           },
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.all(16),
