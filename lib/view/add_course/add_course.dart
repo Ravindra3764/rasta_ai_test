@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:rasta_ai/common/custom_background.dart';
+import 'package:rasta_ai/common/custom_spinkit_circle.dart';
 import 'package:rasta_ai/common/gradient_button.dart';
 import 'package:rasta_ai/models/course_model.dart';
 import 'package:rasta_ai/style/app_theme.dart';
@@ -21,7 +22,7 @@ class _AddCourseState extends State<AddCourse> {
 
   @override
   void initState() {
-    addCourseViewmodel.init(context: context, course: widget.course);
+    addCourseViewmodel.init(isEdit: widget.isEdit, course: widget.course);
     addCourseViewmodel.title.addListener(
       () => addCourseViewmodel.updateScore(),
     );
@@ -44,50 +45,57 @@ class _AddCourseState extends State<AddCourse> {
                   : widget.course?.title ?? "",
               isBottomPadding: false,
               leftAndRightPadding: 0,
-              child: Container(
-                color: Colors.white,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  // mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        padding: EdgeInsets.all(12),
-                        children: [
-                          _buildTextField(
-                            'Course Title',
-                            viewmodel.title,
-                            'Enter course title',
-                          ),
-                          const SizedBox(height: 24),
-                          _buildTextField(
-                            'Description',
-                            viewmodel.description,
-                            'Enter course description',
-                            maxLines: 4,
-                          ),
-                          const SizedBox(height: 24),
-                          _buildCategoryDropdown(),
-                          const SizedBox(height: 24),
-                          _buildTextField(
-                            'Number of Lessons',
-                            viewmodel.numberOfLesson,
-                            '0',
-                            isNumber: true,
-                          ),
-                          const SizedBox(height: 24),
-                          _buildScorePreview(viewmodel),
-                        ],
+              child: CustomSpinKitCircle(
+                // isLoading: viewmodel.isLoading,
+                child: Container(
+                  color: Colors.white,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    // mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Expanded(
+                        child: ListView(
+                          padding: EdgeInsets.all(12),
+                          children: [
+                            _buildTextField(
+                              'Course Title',
+                              viewmodel.title,
+                              'Enter course title',
+                            ),
+                            const SizedBox(height: 24),
+                            _buildTextField(
+                              'Description',
+                              viewmodel.description,
+                              'Enter course description',
+                              maxLines: 4,
+                            ),
+                            const SizedBox(height: 24),
+                            _buildCategoryDropdown(),
+                            const SizedBox(height: 24),
+                            _buildTextField(
+                              'Number of Lessons',
+                              viewmodel.numberOfLesson,
+                              '0',
+                              isNumber: true,
+                            ),
+                            const SizedBox(height: 24),
+                            _buildScorePreview(viewmodel),
+                          ],
+                        ),
                       ),
-                    ),
-                    GoldenTextButton(
-                      text: "Add",
-                      onPressed: () {},
-                      // buttonHeight: 60,
-                      buttonWidth: MediaQuery.of(context).size.width - 16,
-                    ),
-                    const SizedBox(height: 36),
-                  ],
+                      GoldenTextButton(
+                        isEnabled: viewmodel.areAllFieldsFilled,
+                        text: widget.isEdit ? "Edit" : "Add",
+                        onPressed: () async {
+                          viewmodel.addCourses();
+                          Navigator.pop(context);
+                        },
+                        // buttonHeight: 60,
+                        buttonWidth: MediaQuery.of(context).size.width - 16,
+                      ),
+                      const SizedBox(height: 36),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -112,7 +120,7 @@ class _AddCourseState extends State<AddCourse> {
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: Colors.black87,
+            color: AppTheme.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -130,19 +138,22 @@ class _AddCourseState extends State<AddCourse> {
           decoration: InputDecoration(
             hintText: hint,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: AppTheme.background,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
+              borderSide: BorderSide(color: AppTheme.borderColor, width: 2),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
+              borderSide: BorderSide(color: AppTheme.borderColor, width: 2),
             ),
 
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.indigo.shade500, width: 2),
+              borderSide: BorderSide(
+                color: AppTheme.focusBorderColor,
+                width: 2,
+              ),
             ),
           ),
         ),
@@ -209,11 +220,17 @@ class _AddCourseState extends State<AddCourse> {
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300, width: 2),
+            border: Border.all(color: AppTheme.borderColor, width: 2),
             borderRadius: BorderRadius.circular(12),
           ),
           child: DropdownButtonFormField<String>(
-            value: addCourseViewmodel.selectedCategoryAdd,
+            value:
+                addCourseViewmodel.categories.any(
+                  (c) => c.name == addCourseViewmodel.selectedCategoryAdd,
+                )
+                ? addCourseViewmodel.selectedCategoryAdd
+                : null,
+
             dropdownColor: AppTheme.background,
             decoration: const InputDecoration(
               border: InputBorder.none,
@@ -223,8 +240,11 @@ class _AddCourseState extends State<AddCourse> {
                 vertical: 12,
               ),
             ),
-            items: ['Development', 'Design', 'Business', 'Marketing']
-                .map((cat) => DropdownMenuItem(value: cat, child: Text(cat)))
+            items: addCourseViewmodel.categories
+                .map(
+                  (cat) =>
+                      DropdownMenuItem(value: cat.name, child: Text(cat.name)),
+                )
                 .toList(),
             onChanged: (value) {
               if (value != null) {

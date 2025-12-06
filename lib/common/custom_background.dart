@@ -77,7 +77,7 @@ class CustomBackground extends StatelessWidget {
                   child: Visibility(
                     visible: isBackButtonShow,
                     child: CustomBackButton(
-                      isShowTrailingSvgIcon: isShowTrailingSvgIcon,
+                      // isShowTrailingSvgIcon: isShowTrailingSvgIcon,
                       textFontSize: txtFontSize,
                       iconTitle: iconBackTitle,
 
@@ -113,7 +113,7 @@ class CustomBackground extends StatelessWidget {
                 leftAndRightPadding,
                 isBottomPadding ? bottomSafeNotch : 0,
               ),
-              child: child,
+              child: Container(color: AppTheme.background, child: child),
             ),
           ),
         ],
@@ -124,10 +124,12 @@ class CustomBackground extends StatelessWidget {
 
 class CustomBackButton extends StatelessWidget {
   final String iconName;
+
   final String? iconTitle;
   final VoidCallback? onPressed;
   final double iconSize, textFontSize;
-  final bool isShowTrailingSvgIcon;
+  // final bool isShowTrailingSvgIcon;
+  final bool isShowBackIcon;
 
   const CustomBackButton({
     super.key,
@@ -135,8 +137,9 @@ class CustomBackButton extends StatelessWidget {
     this.iconTitle,
     this.onPressed,
     this.iconSize = 24.0,
-    this.isShowTrailingSvgIcon = false,
+    // this.isShowTrailingSvgIcon = false,
     this.textFontSize = 20.0,
+    this.isShowBackIcon = true,
   });
 
   @override
@@ -145,22 +148,25 @@ class CustomBackButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        InkWell(
-          splashColor: Colors.transparent,
-          onTap: onPressed ?? () => NavigatorHelper().pop(),
-          child: Padding(
-            padding: EdgeInsets.only(right: 04, top: 04, bottom: 04),
-            child: AssetsHelper.getSVGIcon(
-              iconName,
-              width: iconSize,
-              height: iconSize,
-              color: AppTheme.background,
+        if (isShowBackIcon) ...[
+          InkWell(
+            splashColor: Colors.transparent,
+            onTap: onPressed ?? () => NavigatorHelper().pop(),
+            child: Padding(
+              padding: EdgeInsets.only(right: 04, top: 04, bottom: 04),
+              child: AssetsHelper.getSVGIcon(
+                iconName,
+                width: iconSize,
+                height: iconSize,
+                color: AppTheme.background,
+              ),
             ),
           ),
-        ),
+        ],
+
         Expanded(
           child: Padding(
-            padding: EdgeInsets.only(right: isShowTrailingSvgIcon ? 0 : 42),
+            padding: EdgeInsets.only(left: isShowBackIcon ? 0 : 42),
             child: Visibility(
               visible: iconTitle != null,
               child: Text(

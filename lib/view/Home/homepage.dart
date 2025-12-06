@@ -54,9 +54,11 @@ class _HomepageState extends State<Homepage> {
                                   course: viewmodel.mockCourses[index],
 
                                   viewModel: viewmodel,
-                                  onTap: () => NavigatorHelper().add(
-                                    CourseDetails(course: course),
-                                  ),
+                                  onTap: () => NavigatorHelper()
+                                      .add(CourseDetails(course: course))
+                                      .whenComplete(() {
+                                        viewmodel.loadCourses();
+                                      }),
                                 );
                               },
                             )
@@ -130,10 +132,11 @@ class _HomepageState extends State<Homepage> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.indigo.shade50,
+                        gradient: AppTheme.gradientButton,
+                        color: AppTheme.primary.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.book, color: Colors.indigo.shade600),
+                      child: Icon(Icons.book, color: AppTheme.primary),
                     ),
                   ],
                 ),
@@ -146,7 +149,9 @@ class _HomepageState extends State<Homepage> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: viewModel.getCategoryColor(course.category),
+                        // color: viewModel.getCategoryColor(course.category),
+                        gradient: AppTheme.gradientButton,
+                        color: AppTheme.primary.withOpacity(0.3),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -154,9 +159,10 @@ class _HomepageState extends State<Homepage> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: viewModel.getCategoryTextColor(
-                            course.category,
-                          ),
+                          color: AppTheme.textPrimary,
+                          // ),color: viewModel.getCategoryTextColor(
+                          //   course.category,
+                          // ),
                         ),
                       ),
                     ),
@@ -187,7 +193,7 @@ class _HomepageState extends State<Homepage> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '${course.score}',
+                            '${course.title.length * course.lessons}',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
@@ -210,7 +216,9 @@ class _HomepageState extends State<Homepage> {
   Widget _buildFAB() {
     return FloatingActionButton(
       onPressed: () {
-        NavigatorHelper().add(AddCourse());
+        NavigatorHelper().add(AddCourse()).whenComplete(() {
+          homePageViewmodel.loadCourses();
+        });
       },
       splashColor: Colors.red,
       backgroundColor: AppTheme.primary,

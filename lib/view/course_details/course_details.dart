@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:rasta_ai/common/custom_background.dart';
+import 'package:rasta_ai/helpers/AssetsHelper.dart';
+import 'package:rasta_ai/helpers/alert_helper.dart';
+import 'package:rasta_ai/helpers/hive_helper.dart';
 import 'package:rasta_ai/helpers/navigate_helper.dart';
 import 'package:rasta_ai/models/course_model.dart';
 import 'package:rasta_ai/style/app_theme.dart';
@@ -51,7 +54,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                           SizedBox(height: 24),
                           _buildScoreCard(widget.course),
                           const SizedBox(height: 24),
-                          _buildDescription(),
+                          _buildDescription(widget.course),
                           const SizedBox(height: 24),
                           _buildActionButtons(),
                         ],
@@ -90,14 +93,18 @@ class _CourseDetailsState extends State<CourseDetails> {
 
   Widget _buildHeader(CourseModel course) {
     return Container(
+      decoration: BoxDecoration(gradient: AppTheme.gradientButton),
+      width: MediaQuery.of(context).size.width,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           IconButton(
             onPressed: () {
               NavigatorHelper().pop();
             },
+
             icon: const Icon(Icons.close, color: AppTheme.background),
             padding: EdgeInsets.zero,
             alignment: Alignment.centerLeft,
@@ -167,7 +174,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                 ],
               ),
               Text(
-                '${course.score}',
+                '${course.title.length * course.lessons}',
                 style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,
@@ -245,7 +252,7 @@ class _CourseDetailsState extends State<CourseDetails> {
     );
   }
 
-  Widget _buildDescription() {
+  Widget _buildDescription(CourseModel course) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -259,7 +266,7 @@ class _CourseDetailsState extends State<CourseDetails> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Master Flutter with advanced concepts including state management, animations, custom widgets, and performance optimization.',
+          course.description,
           style: TextStyle(
             fontSize: 14,
             color: Colors.grey.shade600,
@@ -276,9 +283,11 @@ class _CourseDetailsState extends State<CourseDetails> {
         Expanded(
           child: ElevatedButton.icon(
             onPressed: () {
-              NavigatorHelper().add(
-                AddCourse(course: widget.course, isEdit: true),
-              );
+              NavigatorHelper()
+                  .add(AddCourse(course: widget.course, isEdit: true))
+                  .whenComplete(() {
+                    courseDetailsViewmodel.getCourse(widget.course.id);
+                  });
             },
             icon: const Icon(Icons.edit),
             label: const Text('Edit Course'),
@@ -294,7 +303,23 @@ class _CourseDetailsState extends State<CourseDetails> {
         ),
         const SizedBox(width: 12),
         ElevatedButton(
-          onPressed: () {},
+          onPressed: () {
+            courseDetailsViewmodel.openDeleteDialog(
+              context,
+              title: "Delete Course",
+              description:
+                  "Are you sure you want to remove this course permanently?",
+              iconName: "ic_delete.svg",
+              buttonText: "Delete",
+              onPressed: () {
+                HiveCourseHelper.deleteCourse(widget.course.id);
+                NavigatorHelper().pop();
+              },
+            );
+            // openConfirmDialog(context);
+            /* HiveCourseHelper.deleteCourse(widget.course.id);
+            NavigatorHelper().pop(); */
+          },
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.all(16),
             backgroundColor: Colors.red.shade50,

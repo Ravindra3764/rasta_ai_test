@@ -1,26 +1,39 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:rasta_ai/models/category_model.dart';
 import 'package:rasta_ai/models/course_model.dart';
 import 'package:rasta_ai/utils/app_global.dart';
 
 class HiveCourseHelper {
-  static const String _boxName = 'courses_box';
-  static Box? _box;
+  static const String _coursesBoxName = 'courses_box';
+  static const String _categoriesBoxName = 'categories_box';
+  static Box? _coursesBox;
+  static Box? _categoriesBox;
 
   // Initialize Hive (call this in main.dart before runApp)
   static Future<void> init() async {
     await Hive.initFlutter();
-    _box = await Hive.openBox(_boxName);
+    _coursesBox = await Hive.openBox(_coursesBoxName);
+    _categoriesBox = await Hive.openBox(_categoriesBoxName);
   }
 
   // Get the box instance
   static Box get box {
-    if (_box == null || !_box!.isOpen) {
+    if (_coursesBox == null || !_coursesBox!.isOpen) {
       throw Exception(
         'Hive box is not initialized. Call HiveCourseHelper.init() first.',
       );
     }
 
-    return _box!;
+    return _coursesBox!;
+  }
+
+  static Box get categoryBox {
+    if (_categoriesBox == null || !_categoriesBox!.isOpen) {
+      throw Exception(
+        'Categories box is not initialized. Call HiveCourseHelper.init() first.',
+      );
+    }
+    return _categoriesBox!;
   }
 
   // ============================================
@@ -34,6 +47,24 @@ class HiveCourseHelper {
       AppGlobal.printLog('❌ Error adding course: $e');
       rethrow;
     }
+  }
+
+  static Future<void> saveCategoryList(List<CategoryModel> category) async {
+    try {
+      for (var category in category) {
+        await categoryBox.put(category.id, category.toJson());
+      }
+      AppGlobal.printLog('✅ All category saved');
+    } catch (e) {
+      AppGlobal.printLog('❌ Error saving course list: $e');
+      rethrow;
+    }
+  }
+
+  static List<CategoryModel> getAllCategory() {
+    return categoryBox.values
+        .map((e) => CategoryModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
   }
 
   // ============================================
@@ -50,7 +81,7 @@ class HiveCourseHelper {
       }
       return courses;
     } catch (e) {
-      print('❌ Error getting all courses: $e');
+      AppGlobal.printLog('❌ Error getting all courses: $e');
       return [];
     }
   }
@@ -83,7 +114,7 @@ class HiveCourseHelper {
           )
           .toList();
     } catch (e) {
-      print('❌ Error getting courses by category: $e');
+      AppGlobal.printLog('❌ Error getting courses by category: $e');
       return [];
     }
   }
@@ -101,7 +132,7 @@ class HiveCourseHelper {
           )
           .toList();
     } catch (e) {
-      print('❌ Error searching courses: $e');
+      AppGlobal.printLog('❌ Error searching courses: $e');
       return [];
     }
   }
@@ -113,12 +144,12 @@ class HiveCourseHelper {
     try {
       if (box.containsKey(course.id)) {
         await box.put(course.id, course.toMap());
-        print('✅ Course updated: ${course.title}');
+        AppGlobal.printLog('✅ Course updated: ${course.title}');
       } else {
-        print('⚠️ Course with id ${course.id} not found');
+        // AppGlobal.pri('⚠️ Course with id ${course.id} not found');
       }
     } catch (e) {
-      print('❌ Error updating course: $e');
+      AppGlobal.printLog('❌ Error updating course: $e');
       rethrow;
     }
   }
@@ -129,9 +160,9 @@ class HiveCourseHelper {
   static Future<void> deleteCourse(String id) async {
     try {
       await box.delete(id);
-      print('✅ Course deleted with id: $id');
+      AppGlobal.printLog('✅ Course deleted with id: $id');
     } catch (e) {
-      print('❌ Error deleting course: $e');
+      AppGlobal.printLog('❌ Error deleting course: $e');
       rethrow;
     }
   }
@@ -142,9 +173,9 @@ class HiveCourseHelper {
   static Future<void> deleteCourses(List<String> ids) async {
     try {
       await box.deleteAll(ids);
-      print('✅ ${ids.length} courses deleted');
+      AppGlobal.printLog('✅ ${ids.length} courses deleted');
     } catch (e) {
-      print('❌ Error deleting multiple courses: $e');
+      AppGlobal.printLog('❌ Error deleting multiple courses: $e');
       rethrow;
     }
   }
@@ -155,9 +186,9 @@ class HiveCourseHelper {
   static Future<void> clearAllCourses() async {
     try {
       await box.clear();
-      print('✅ All courses cleared');
+      AppGlobal.printLog('✅ All courses cleared');
     } catch (e) {
-      print('❌ Error clearing all courses: $e');
+      AppGlobal.printLog('❌ Error clearing all courses: $e');
       rethrow;
     }
   }

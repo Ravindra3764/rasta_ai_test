@@ -12,9 +12,7 @@ Future<void> main() async {
   // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   InternetChecker().startMonitoring();
-  // await SharedPreferencesHelper().init();
 
-  // await PushNotificationService.initialize();
   await HiveCourseHelper.init();
 
   // Locale locale = await getLocale();

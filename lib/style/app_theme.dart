@@ -9,6 +9,8 @@ class AppTheme {
   // Background
   static const background = Color(0xFFF9FAFB);
   static const surface = Color(0xFFFFFFFF);
+  static const borderColor = Color.fromARGB(255, 220, 219, 219);
+  static const focusBorderColor = Color.fromARGB(255, 150, 151, 212);
 
   static final gradientButton = const LinearGradient(
     begin: Alignment(1.0, 0.0),

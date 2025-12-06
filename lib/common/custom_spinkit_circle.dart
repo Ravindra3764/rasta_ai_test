@@ -25,7 +25,7 @@ class CustomSpinKitCircle extends StatelessWidget {
             Rect.fromLTWH(0, 0, bounds.width, bounds.height),
           );
         },
-        child: SpinKitCircle(color: AppTheme.background, size: size),
+        child: SpinKitCircle(color: AppTheme.categoryBusiness, size: size),
       ),
     );
   }

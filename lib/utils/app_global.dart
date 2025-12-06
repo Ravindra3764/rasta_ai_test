@@ -37,18 +37,6 @@ class AppGlobal {
 
   static bool isAccountOwner = false;
 
-  // TODO PackageInfo
-  static String isBuildNumber = "";
-  static String isAppVersion = "";
-  static String isVersionName = "";
-  static String isAppName = "";
-  static String isPackageName = "";
-
-  // TODO App share URL
-  static String androidAppLink = '';
-  static String privacyPolicy = '';
-  static String playStoreLink = '';
-
   // TODO Shared Key
   static const languageCodeKey = 'languageCode';
   static String selectedLanguageCode = 'en';
