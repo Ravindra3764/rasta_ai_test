@@ -10,7 +10,8 @@ class CustomBackground extends StatelessWidget {
       isBackButtonShow,
       isBottomPadding,
       isBgColor,
-      isShowTrailingSvgIcon;
+      isShowTrailingSvgIcon,
+      isShowBackIcon;
 
   final Color? backgroundColor;
   final double leftAndRightPadding,
@@ -47,6 +48,7 @@ class CustomBackground extends StatelessWidget {
     this.backgroundColor,
     this.trailingIconColor,
     this.iconBackTitle,
+    this.isShowBackIcon = true,
   });
 
   @override
@@ -80,7 +82,7 @@ class CustomBackground extends StatelessWidget {
                       // isShowTrailingSvgIcon: isShowTrailingSvgIcon,
                       textFontSize: txtFontSize,
                       iconTitle: iconBackTitle,
-
+                      isShowBackIcon: isShowBackIcon,
                       onPressed: onPressed ?? () => NavigatorHelper().pop(),
                     ),
                   ),
@@ -128,7 +130,6 @@ class CustomBackButton extends StatelessWidget {
   final String? iconTitle;
   final VoidCallback? onPressed;
   final double iconSize, textFontSize;
-  // final bool isShowTrailingSvgIcon;
   final bool isShowBackIcon;
 
   const CustomBackButton({
@@ -137,13 +138,14 @@ class CustomBackButton extends StatelessWidget {
     this.iconTitle,
     this.onPressed,
     this.iconSize = 24.0,
-    // this.isShowTrailingSvgIcon = false,
     this.textFontSize = 20.0,
     this.isShowBackIcon = true,
   });
 
   @override
   Widget build(BuildContext context) {
+    final double backButtonWidth = isShowBackIcon ? (iconSize + 4) : 0;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -166,7 +168,7 @@ class CustomBackButton extends StatelessWidget {
 
         Expanded(
           child: Padding(
-            padding: EdgeInsets.only(left: isShowBackIcon ? 0 : 42),
+            padding: EdgeInsets.only(right: backButtonWidth),
             child: Visibility(
               visible: iconTitle != null,
               child: Text(

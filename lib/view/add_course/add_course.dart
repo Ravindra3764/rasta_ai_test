@@ -48,7 +48,7 @@ class _AddCourseState extends State<AddCourse> {
               child: CustomSpinKitCircle(
                 // isLoading: viewmodel.isLoading,
                 child: Container(
-                  color: Colors.white,
+                  color: AppTheme.background,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     // mainAxisSize: MainAxisSize.min,
@@ -174,14 +174,18 @@ class _AddCourseState extends State<AddCourse> {
         children: [
           Row(
             children: [
-              Icon(Icons.emoji_events, size: 18, color: Colors.indigo.shade700),
+              Icon(
+                Icons.emoji_events,
+                size: 18,
+                color: AppTheme.indigoshade700,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Score Preview',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Colors.indigo.shade700,
+                  color: AppTheme.indigoshade700,
                 ),
               ),
             ],
@@ -192,13 +196,13 @@ class _AddCourseState extends State<AddCourse> {
             style: TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.bold,
-              color: Colors.indigo.shade600,
+              color: AppTheme.primary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'Title length × Number of lessons',
-            style: TextStyle(fontSize: 12, color: Colors.indigo.shade600),
+            style: TextStyle(fontSize: 12, color: AppTheme.primary),
           ),
         ],
       ),

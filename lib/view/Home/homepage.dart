@@ -36,10 +36,37 @@ class _HomepageState extends State<Homepage> {
               iconBackTitle: "My Courses",
               leftAndRightPadding: 0,
               isBottomPadding: false,
+              isShowBackIcon: false,
               isBackButtonShow: true,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: TextField(
+                      controller: viewmodel.searchController,
+                      decoration: InputDecoration(
+                        hintText: 'Search courses...',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: viewmodel.searchController.text.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear),
+                                onPressed: () {
+                                  viewmodel.searchController.clear();
+                                  viewmodel.onSearchChanged('');
+                                },
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: AppTheme.borderColor),
+                        ),
+                      ),
+                    ),
+                  ),
+
                   Expanded(
                     child: Container(
                       color: Colors.grey.shade50,
@@ -380,7 +407,7 @@ class _DetailsScreen extends StatelessWidget {
                   Icon(
                     Icons.emoji_events,
                     size: 24,
-                    color: Colors.indigo.shade700,
+                    color: AppTheme.indigoshade700,
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -388,7 +415,7 @@ class _DetailsScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.indigo.shade700,
+                      color: AppTheme.indigoshade700,
                     ),
                   ),
                 ],

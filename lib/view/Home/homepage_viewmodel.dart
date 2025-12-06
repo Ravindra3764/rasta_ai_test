@@ -6,9 +6,19 @@ class HomePageViewmodel extends ChangeNotifier {
   late BuildContext context;
   List<CourseModel> mockCourses = [];
 
+  final TextEditingController searchController = TextEditingController();
+  String _searchQuery = '';
+
   init({required BuildContext context}) {
     this.context = context;
     loadCourses();
+
+    searchController.addListener(() {
+      final q = searchController.text;
+      if (q == _searchQuery) return;
+      _searchQuery = q;
+      onSearchChanged(q);
+    });
     // HiveCourseHelper.clearAllCourses();
     notifyListeners();
   }
@@ -18,8 +28,19 @@ class HomePageViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void onSearchChanged(String query) {
+    final q = query.trim();
+    if (q.isEmpty) {
+      loadCourses();
+      return;
+    }
+    mockCourses = HiveCourseHelper.searchCourses(q);
+    notifyListeners();
+  }
+
   @override
   void dispose() {
+    searchController.dispose();
     super.dispose();
   }
 }

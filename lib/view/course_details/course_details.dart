@@ -160,7 +160,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                   Icon(
                     Icons.emoji_events,
                     size: 24,
-                    color: Colors.indigo.shade700,
+                    color: AppTheme.indigoshade700,
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -168,7 +168,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.indigo.shade700,
+                      color: AppTheme.indigoshade700,
                     ),
                   ),
                 ],
@@ -178,7 +178,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                 style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,
-                  color: Colors.indigo.shade600,
+                  color: AppTheme.indigoshade700,
                 ),
               ),
             ],

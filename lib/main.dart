@@ -8,15 +8,10 @@ import 'package:responsive_framework/responsive_framework.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // await dotenv.load(fileName: '.env');
-  // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   InternetChecker().startMonitoring();
 
   await HiveCourseHelper.init();
-
-  // Locale locale = await getLocale();
-  // AppGlobal.localeNotifier.value = locale;
 
   runApp(MyApp());
 
@@ -50,21 +45,11 @@ class MyApp extends StatelessWidget {
                 navigatorKey: AppGlobal.navigatorKey,
                 title: "Rasta Ai",
                 debugShowCheckedModeBanner: false,
-                // theme: AppTheme.getLightTheme(),
-                // darkTheme: AppTheme.getDarkTheme(),
-                // themeMode: AppTheme.getThemeMode(),
                 supportedLocales: const [
                   Locale('en', 'US'),
                   Locale('hi', 'IN'),
                   Locale('es', 'ES'),
                 ],
-                // routerConfig: AppRouter.router,
-                /*    localizationsDelegates: const [
-                  AppLocalization.delegate,
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ], */
                 localeResolutionCallback: (locale, supportedLocales) {
                   for (var supportedLocale in supportedLocales) {
                     if (supportedLocale.languageCode == locale!.languageCode &&
