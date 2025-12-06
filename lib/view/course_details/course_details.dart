@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:rasta_ai/common/custom_background.dart';
-import 'package:rasta_ai/helpers/AssetsHelper.dart';
-import 'package:rasta_ai/helpers/alert_helper.dart';
 import 'package:rasta_ai/helpers/hive_helper.dart';
 import 'package:rasta_ai/helpers/navigate_helper.dart';
 import 'package:rasta_ai/models/course_model.dart';

@@ -6,18 +6,25 @@ import 'package:rasta_ai/network/ApiResponse.dart';
 
 class ApiService {
   // Use MockAPI or JSON Server
-  static const String baseUrl = 'https://67b743182bddacfb270e5aeb.mockapi.io';
+  static const String baseUrl =
+      'https://67b743182bddacfb270e5aeb.mockapi.io/category';
 
   Future<ApiResponse> fetchCategories() async {
     try {
       final response = await http
           .get(
-            Uri.parse('$baseUrl/category'),
-            headers: {'Content-Type': 'application/json'},
+            Uri.parse(baseUrl),
+            // headers: {'Content-Type': 'application/json'},
           )
-          .timeout(Duration(seconds: 10));
+          .timeout(Duration(seconds: 30));
 
       if (response.statusCode == 200) {
+        if (response.body.isEmpty) {
+          return ApiResponse.failure(
+            message: 'Empty response',
+            error: 'Server returned empty response',
+          );
+        }
         List<dynamic> data = json.decode(response.body);
 
         if (data.isNotEmpty) {

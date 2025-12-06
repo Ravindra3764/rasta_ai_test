@@ -51,8 +51,18 @@ class HiveCourseHelper {
 
   static Future<void> saveCategoryList(List<CategoryModel> category) async {
     try {
-      for (var category in category) {
-        await categoryBox.put(category.id, category.toJson());
+      if (category.isEmpty) {
+        AppGlobal.printLog(
+          '⚠️ Received empty category list — keeping existing categories',
+        );
+        return;
+      }
+      await categoryBox.clear();
+      final Map<String, Map<String, dynamic>> entries = {
+        for (var c in category) c.id: c.toJson(),
+      };
+      if (entries.isNotEmpty) {
+        await categoryBox.putAll(entries);
       }
       AppGlobal.printLog('✅ All category saved');
     } catch (e) {
@@ -78,6 +88,16 @@ class HiveCourseHelper {
         if (data is Map) {
           courses.add(CourseModel.fromMap(Map<String, dynamic>.from(data)));
         }
+
+        courses.sort((a, b) {
+          try {
+            final aTime = int.parse(a.id);
+            final bTime = int.parse(b.id);
+            return bTime.compareTo(aTime); // Descending order (newest first)
+          } catch (e) {
+            return 0; // If parsing fails, keep original order
+          }
+        });
       }
       return courses;
     } catch (e) {

@@ -1,16 +1,52 @@
-# rasta_ai
+# Rasta AI — README
 
-A new Flutter project.
+## Requirements
+- Flutter (stable) installed (macOS): https://flutter.dev
+- Android SDK / Xcode (for device builds)
+- Internet access for fetching categories (API)
 
-## Getting Started
+## Quick setup
+1. Clone project
+   - git clone <repo>
+   - cd rasta_ai
+2. Install packages
+   - flutter pub get
+3. Ensure Hive boxes initialize on app start (already done in `main.dart`).
+4. Android-specific:
+   - Ensure `android/app/src/main/AndroidManifest.xml` contains:
+     `<uses-permission android:name="android.permission.INTERNET"/>`
+   - If your API uses HTTP (not HTTPS) on Android 9+, add a `network_security_config.xml` and link it in the manifest or use HTTPS.
+5. Run:
+   - flutter run (or use VS Code / Android Studio run)
 
-This project is a starting point for a Flutter application.
+## Where to change the API
+- `lib/services/api_service.dart` — update `baseUrl` to point to your categories endpoint.
 
-A few resources to get you started if this is your first Flutter project:
+## Features (short)
+- Courses stored in Hive (box: `courses_box`).
+- Categories stored separately in Hive (box: `categories_box`).
+- Splash screen fetches categories from API and saves them (only replaces when API returns non-empty).
+- Homepage supports:
+  - Search by course title (search field).
+  - Category filter (horizontal chips).
+  - Add / Edit / Delete courses.
+- Navigation helpers use global navigator keys.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Important files / structure
+- `lib/main.dart` — app entry, Hive init, Internet monitoring
+- `lib/helpers/hive_helper.dart` — Hive read/write utilities (courses & categories)
+- `lib/services/api_service.dart` — network calls (fetch categories)
+- `lib/view/SplashScreen/` — splash screen + viewmodel (fetch & save categories)
+- `lib/view/Home/` — homepage UI + viewmodel (search + category filter)
+- `lib/view/add_course/` — add/edit course screen + viewmodel
+- `lib/view/course_details/` — course details screen + viewmodel
+- `lib/models/` — `course_model.dart`, `category_model.dart`
+- `lib/common/` — reusable UI components (background, buttons, spinkit)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Notes / troubleshooting
+- If categories are not visible on Android:
+  - Check logs (adb logcat) for network/SSL errors.
+  - Verify `baseUrl` and that the emulator/device can reach it.
+  - Ensure Internet permission in manifest.
+- Hive data persists locally; if API returns empty, existing categories are preserved.
+

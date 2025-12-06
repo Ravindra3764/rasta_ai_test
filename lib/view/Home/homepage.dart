@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:rasta_ai/common/custom_background.dart';
 import 'package:rasta_ai/helpers/navigate_helper.dart';
+import 'package:rasta_ai/models/category_model.dart';
 import 'package:rasta_ai/models/course_model.dart';
 import 'package:rasta_ai/style/app_theme.dart';
 import 'package:rasta_ai/view/Home/homepage_viewmodel.dart';
@@ -41,6 +42,10 @@ class _HomepageState extends State<Homepage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
+                  if (viewmodel.categories.isNotEmpty &&
+                      viewmodel.originalCourses.isNotEmpty) ...[
+                    _buildFilterCategory(viewmodel: viewmodel),
+                  ],
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                     child: TextField(
@@ -70,21 +75,22 @@ class _HomepageState extends State<Homepage> {
                   Expanded(
                     child: Container(
                       color: Colors.grey.shade50,
-                      child: viewmodel.mockCourses.isNotEmpty
+                      child: viewmodel.allCourses.isNotEmpty
                           ? ListView.builder(
                               padding: const EdgeInsets.all(16),
-                              itemCount: viewmodel.mockCourses.length,
+                              itemCount: viewmodel.allCourses.length,
 
                               itemBuilder: (context, index) {
-                                final course = viewmodel.mockCourses[index];
+                                final course = viewmodel.allCourses[index];
                                 return _buildCourseCard(
-                                  course: viewmodel.mockCourses[index],
+                                  course: viewmodel.allCourses[index],
 
                                   viewModel: viewmodel,
                                   onTap: () => NavigatorHelper()
                                       .add(CourseDetails(course: course))
                                       .whenComplete(() {
                                         viewmodel.loadCourses();
+                                        viewmodel.loadAllData();
                                       }),
                                 );
                               },
@@ -98,6 +104,47 @@ class _HomepageState extends State<Homepage> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildFilterCategory({required HomePageViewmodel viewmodel}) {
+    return SizedBox(
+      height: 64,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: viewmodel.categories.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (context, index) {
+            final CategoryModel cat = viewmodel.categories[index];
+            final bool selected = cat.name == viewmodel.selectedCategory;
+            return GestureDetector(
+              onTap: () => viewmodel.selectCategory(cat.name),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: selected ? AppTheme.primary : Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppTheme.borderColor),
+                ),
+                child: Center(
+                  child: Text(
+                    cat.name,
+                    style: TextStyle(
+                      color: selected ? Colors.black : AppTheme.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -301,259 +348,6 @@ class _HomepageState extends State<Homepage> {
               ),
             ),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-// Add Screen
-// Details Screen
-class _DetailsScreen extends StatelessWidget {
-  final HomePageViewmodel viewModel;
-
-  const _DetailsScreen({required this.viewModel});
-
-  @override
-  Widget build(BuildContext context) {
-    final course = viewModel.mockCourses[0];
-
-    return Column(
-      children: [
-        _buildHeader(course),
-        Expanded(
-          child: Container(
-            color: Colors.white,
-            child: ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                _buildScoreCard(course),
-                const SizedBox(height: 24),
-                _buildDescription(),
-                const SizedBox(height: 24),
-                _buildActionButtons(),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildHeader(CourseModel course) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.indigo.shade600, Colors.purple.shade600],
-        ),
-      ),
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          IconButton(
-            onPressed: () {} /* => viewModel.setActiveScreen('list') */,
-            icon: const Icon(Icons.close, color: Colors.white),
-            padding: EdgeInsets.zero,
-            alignment: Alignment.centerLeft,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            course.title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Text(
-              course.category,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildScoreCard(CourseModel course) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.indigo.shade50, Colors.purple.shade50],
-        ),
-        border: Border.all(color: Colors.indigo.shade100),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.emoji_events,
-                    size: 24,
-                    color: AppTheme.indigoshade700,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Course Score',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.indigoshade700,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                '${course.score}',
-                style: TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.indigo.shade600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        'Title Length',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${course.title.length}',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        'Lessons',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${course.lessons}',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDescription() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Description',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Colors.grey.shade700,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Master Flutter with advanced concepts including state management, animations, custom widgets, and performance optimization.',
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.grey.shade600,
-            height: 1.5,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActionButtons() {
-    return Row(
-      children: [
-        Expanded(
-          child: ElevatedButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.edit),
-            label: const Text('Edit Course'),
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              backgroundColor: Colors.indigo.shade600,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        ElevatedButton(
-          onPressed: () {},
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.all(16),
-            backgroundColor: Colors.red.shade50,
-            foregroundColor: Colors.red.shade600,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          child: const Icon(Icons.delete),
         ),
       ],
     );

@@ -28,10 +28,8 @@ class SplashViewModel extends ChangeNotifier {
 
       if (response.isSuccess && response.data != null) {
         await HiveCourseHelper.saveCategoryList(response.data!);
-        // isLoading = false;
         notifyListeners();
       } else {
-        // isLoading = false;
         notifyListeners();
       }
     } catch (e) {
